@@ -1,0 +1,107 @@
+export type InstitutionType = 'bank' | 'mfo' | 'lizinq' | 'konsalting' | 'boshqa'
+
+/**
+ * Islom moliya instrumentlari — to'liq tasnif (src/lib/instruments.ts dagi
+ * 6 guruh bilan mos). Yangi tur qo'shilsa shu yerga ham, schema.sql dagi
+ * contract_type CHECK ga ham qo'shilishi kerak.
+ */
+export type ContractType =
+  // Sheriklikka asoslangan
+  | 'musharaka'
+  | 'kamayuvchi_musharaka'
+  | 'mudarabah'
+  // Savdo va aktivga asoslangan
+  | 'murabaha'
+  | 'salam'
+  | 'istisna'
+  | 'musavama'
+  | 'tavarruq'
+  // Xizmat ko'rsatish va agentlik
+  | 'vakola'
+  | 'kafola'
+  | 'havola'
+  | 'juala'
+  // Ijtimoiy va xayriya
+  | 'qard_hasan'
+  | 'zakot'
+  | 'vaqf'
+  | 'sadaqa'
+  // Kapital bozori va himoya
+  | 'sukuk'
+  | 'takaful'
+  // Ijaraga asoslangan
+  | 'ijarah'
+  | 'ijara_muntahiya'
+export type ProductCategory = 'uy' | 'mashina' | 'biznes' | 'depozit' | 'boshqa'
+export type Currency = 'UZS' | 'USD'
+export type ClientTarget = 'jismoniy' | 'yuridik' | 'ikkalasi'
+export type LeadStatus = 'new' | 'sent' | 'converted' | 'rejected'
+export type B2BPlan = 'starter' | 'pro' | 'premium'
+export type OrgType = 'bank' | 'mfo' | 'lizinq' | 'audit' | 'boshqa'
+
+export interface Institution {
+  id: string
+  name_uz: string
+  name_ru: string
+  type: InstitutionType
+  logo_url?: string
+  website?: string
+  phone?: string
+  license_number?: string
+  is_active: boolean
+  is_featured: boolean
+  created_at: string
+}
+
+export interface Product {
+  id: string
+  institution_id: string
+  institution?: Institution
+  name_uz: string
+  name_ru: string
+  category: ProductCategory
+  contract_type: ContractType
+  min_amount: number
+  max_amount: number
+  profit_rate_min: number
+  profit_rate_max: number
+  term_min_months: number
+  term_max_months: number
+  currency: Currency
+  target_client: ClientTarget
+  description_uz?: string
+  description_ru?: string
+  is_active: boolean
+  updated_at: string
+}
+
+export interface Lead {
+  id: string
+  product_id: string
+  institution_id: string
+  client_type: 'jismoniy' | 'yuridik'
+  full_name: string
+  phone: string
+  email?: string
+  company_name?: string
+  inn?: string
+  amount_requested?: number
+  status: LeadStatus
+  utm_source?: string
+  created_at: string
+}
+
+export interface B2BSubscriber {
+  id: string
+  company_name: string
+  contact_email: string
+  contact_phone?: string
+  org_type: OrgType
+  plan: B2BPlan
+  price_usd: number
+  api_key: string
+  api_requests_limit: number
+  is_active: boolean
+  start_date: string
+  end_date?: string
+}
