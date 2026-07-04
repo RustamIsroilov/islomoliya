@@ -39,6 +39,7 @@ export default function AdminInstitutlarPage() {
   const [editing, setEditing] = useState<Institution | null>(null)
   const [form, setForm] = useState<Partial<Institution>>(EMPTY)
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   async function load() {
     setLoading(true)
@@ -50,22 +51,32 @@ export default function AdminInstitutlarPage() {
 
   useEffect(() => { load() }, [])
 
-  function openAdd() { setEditing(null); setForm(EMPTY); setShowForm(true) }
-  function openEdit(row: Institution) { setEditing(row); setForm(row); setShowForm(true) }
+  function openAdd() { setEditing(null); setForm(EMPTY); setError(null); setShowForm(true) }
+  function openEdit(row: Institution) { setEditing(row); setForm(row); setError(null); setShowForm(true) }
 
   async function handleSave() {
     setSaving(true)
+    setError(null)
     const url = editing ? `/api/admin/institutions/${editing.id}` : '/api/admin/institutions'
     const method = editing ? 'PATCH' : 'POST'
-    await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
+    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
     setSaving(false)
+    if (!res.ok) {
+      const json = await res.json().catch(() => null)
+      setError(json?.error ?? 'Saqlashda xatolik yuz berdi')
+      return
+    }
     setShowForm(false)
     load()
   }
 
   async function handleDelete(row: Institution) {
     if (!confirm(`"${row.name_uz}" ni o'chirasizmi?`)) return
-    await fetch(`/api/admin/institutions/${row.id}`, { method: 'DELETE' })
+    const res = await fetch(`/api/admin/institutions/${row.id}`, { method: 'DELETE' })
+    if (!res.ok) {
+      alert('O\'chirishda xatolik yuz berdi')
+      return
+    }
     load()
   }
 
@@ -135,6 +146,7 @@ export default function AdminInstitutlarPage() {
                   Tavsiya etilgan
                 </label>
               </div>
+              {error && <p className="text-sm text-red-500">{error}</p>}
             </div>
             <div className="px-5 py-4 border-t border-slate-100 flex gap-2">
               <Button onClick={handleSave} disabled={saving} className="flex-1 bg-emerald-600 hover:bg-emerald-700">

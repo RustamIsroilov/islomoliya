@@ -8,13 +8,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { Product, ContractType, ProductCategory, Currency, ClientTarget, Institution } from '@/lib/types'
+import { ALL_INSTRUMENTS, contractLabel } from '@/lib/instruments'
 
 type ProductWithInst = Product & { institution?: { name_uz: string } }
 
 const columns: Column<ProductWithInst>[] = [
   { key: 'name_uz', label: 'Mahsulot' },
   { key: 'institution', label: 'Muassasa', render: r => r.institution?.name_uz ?? '—' },
-  { key: 'contract_type', label: 'Shartnoma', render: r => <Badge className="bg-emerald-100 text-emerald-700">{r.contract_type}</Badge> },
+  { key: 'contract_type', label: 'Shartnoma', render: r => <Badge className="bg-emerald-100 text-emerald-700">{contractLabel(r.contract_type)}</Badge> },
   { key: 'profit_rate_min', label: 'Stavka', render: r => `${r.profit_rate_min}%–${r.profit_rate_max}%` },
   { key: 'target_client', label: 'Mijoz' },
   { key: 'is_active', label: 'Holati', render: r => (
@@ -40,6 +41,7 @@ export default function AdminMahsulotlarPage() {
   const [editing, setEditing] = useState<ProductWithInst | null>(null)
   const [form, setForm] = useState(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   async function load() {
     setLoading(true)
@@ -58,6 +60,7 @@ export default function AdminMahsulotlarPage() {
   function openAdd() {
     setEditing(null)
     setForm(EMPTY_FORM)
+    setError(null)
     setShowForm(true)
   }
 
@@ -72,11 +75,13 @@ export default function AdminMahsulotlarPage() {
       currency: row.currency, target_client: row.target_client,
       description_uz: row.description_uz ?? '', is_active: row.is_active,
     })
+    setError(null)
     setShowForm(true)
   }
 
   async function handleSave() {
     setSaving(true)
+    setError(null)
     const payload = {
       ...form,
       min_amount: Number(form.min_amount), max_amount: Number(form.max_amount),
@@ -85,13 +90,24 @@ export default function AdminMahsulotlarPage() {
     }
     const url = editing ? `/api/admin/products/${editing.id}` : '/api/admin/products'
     const method = editing ? 'PATCH' : 'POST'
-    await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-    setSaving(false); setShowForm(false); load()
+    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+    setSaving(false)
+    if (!res.ok) {
+      const json = await res.json().catch(() => null)
+      setError(json?.error ?? 'Saqlashda xatolik yuz berdi')
+      return
+    }
+    setShowForm(false)
+    load()
   }
 
   async function handleDelete(row: ProductWithInst) {
     if (!confirm(`"${row.name_uz}" ni o'chirasizmi?`)) return
-    await fetch(`/api/admin/products/${row.id}`, { method: 'DELETE' })
+    const res = await fetch(`/api/admin/products/${row.id}`, { method: 'DELETE' })
+    if (!res.ok) {
+      alert('O\'chirishda xatolik yuz berdi')
+      return
+    }
     load()
   }
 
@@ -139,8 +155,8 @@ export default function AdminMahsulotlarPage() {
                   <Select value={form.contract_type} onValueChange={v => f('contract_type', v ?? 'murabaha')}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {['murabaha','ijarah','mudarabah','musharaka','salam','istisna'].map(c =>
-                        <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                      {ALL_INSTRUMENTS.map(i =>
+                        <SelectItem key={i.slug} value={i.slug}>{i.name_uz}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -222,6 +238,7 @@ export default function AdminMahsulotlarPage() {
                   onChange={e => setForm(p => ({ ...p, is_active: e.target.checked }))} />
                 Faol
               </label>
+              {error && <p className="text-sm text-red-500">{error}</p>}
             </div>
             <div className="px-5 py-4 border-t border-slate-100 flex gap-2">
               <Button onClick={handleSave} disabled={saving} className="flex-1 bg-emerald-600 hover:bg-emerald-700">

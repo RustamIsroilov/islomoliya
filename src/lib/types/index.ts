@@ -91,6 +91,24 @@ export interface Lead {
   created_at: string
 }
 
+export interface ContactMessage {
+  id: string
+  name: string
+  email: string
+  message: string
+  created_at: string
+}
+
+export interface B2BLead {
+  id: string
+  company_name: string
+  email: string
+  phone?: string
+  org_type: OrgType
+  plan?: string
+  created_at: string
+}
+
 export interface B2BSubscriber {
   id: string
   company_name: string
