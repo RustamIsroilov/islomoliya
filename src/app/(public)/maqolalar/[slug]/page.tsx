@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
+import type { ReactNode } from 'react'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -99,16 +100,70 @@ export async function generateMetadata({ params }: Props) {
   }
 }
 
+function parseTableRow(line: string): string[] {
+  return line.replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim())
+}
+
+const isTableSeparator = (line: string) => /^\|[\s\-:|]+\|$/.test(line)
+
+function renderTable(lines: string[], key: number) {
+  const [headerLine, , ...bodyLines] = lines
+  const header = parseTableRow(headerLine)
+  const rows = bodyLines.map(parseTableRow)
+  return (
+    <table key={key} className="w-full text-sm my-4 border-collapse">
+      <thead>
+        <tr className="border-b border-slate-200">
+          {header.map((cell, i) => (
+            <th key={i} className="text-left font-semibold text-slate-700 py-2 pr-4">{cell}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row, i) => (
+          <tr key={i} className="border-b border-slate-100">
+            {row.map((cell, j) => (
+              <td key={j} className="text-slate-600 py-2 pr-4">{cell}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 function renderContent(text: string) {
-  return text.split('\n').map((line, i) => {
-    if (line.startsWith('**') && line.endsWith('**'))
-      return <h3 key={i} className="font-semibold text-slate-800 mt-5 mb-2">{line.slice(2, -2)}</h3>
-    if (line.startsWith('- '))
-      return <li key={i} className="ml-4 text-slate-600 list-disc">{line.slice(2).replace(/\*\*(.*?)\*\*/g, '$1')}</li>
-    if (line.startsWith('|')) return null // table — simplified
-    if (line === '') return <br key={i} />
-    return <p key={i} className="text-slate-600 leading-relaxed">{line.replace(/\*\*(.*?)\*\*/g, '$1')}</p>
-  })
+  const lines = text.split('\n')
+  const nodes: ReactNode[] = []
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+
+    if (line.startsWith('|')) {
+      const tableLines: string[] = []
+      while (i < lines.length && lines[i].startsWith('|')) {
+        tableLines.push(lines[i])
+        i++
+      }
+      i--
+      if (tableLines.length >= 2 && isTableSeparator(tableLines[1])) {
+        nodes.push(renderTable(tableLines, i))
+      }
+      continue
+    }
+
+    if (line.startsWith('**') && line.endsWith('**')) {
+      nodes.push(<h3 key={i} className="font-semibold text-slate-800 mt-5 mb-2">{line.slice(2, -2)}</h3>)
+    } else if (line.startsWith('- ')) {
+      nodes.push(<li key={i} className="ml-4 text-slate-600 list-disc">{line.slice(2).replace(/\*\*(.*?)\*\*/g, '$1')}</li>)
+    } else if (line === '') {
+      nodes.push(<br key={i} />)
+    } else {
+      nodes.push(<p key={i} className="text-slate-600 leading-relaxed">{line.replace(/\*\*(.*?)\*\*/g, '$1')}</p>)
+    }
+  }
+
+  return nodes
 }
 
 export default async function MaqolalarDetailPage({ params }: Props) {

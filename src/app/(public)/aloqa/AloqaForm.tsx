@@ -5,14 +5,23 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
 export default function AloqaForm() {
-  const [state, setState] = useState<'idle' | 'loading' | 'done'>('idle')
+  const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
   const [form, setForm] = useState({ name: '', email: '', message: '' })
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setState('loading')
-    await new Promise(r => setTimeout(r, 700))
-    setState('done')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      if (!res.ok) throw new Error()
+      setState('done')
+    } catch {
+      setState('error')
+    }
   }
 
   if (state === 'done') {
@@ -48,6 +57,9 @@ export default function AloqaForm() {
           className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2.5 resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
         />
       </div>
+      {state === 'error' && (
+        <p className="text-sm text-red-500">Xatolik yuz berdi. Iltimos qaytadan urinib ko&apos;ring.</p>
+      )}
       <Button type="submit" disabled={state === 'loading'} className="w-full bg-emerald-600 hover:bg-emerald-700">
         {state === 'loading' ? 'Yuborilmoqda...' : 'Xabar yuborish'}
       </Button>

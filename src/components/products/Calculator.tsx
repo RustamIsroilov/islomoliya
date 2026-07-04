@@ -117,6 +117,9 @@ export default function Calculator() {
                 </div>
               )}
             </div>
+            <p className="text-xs text-slate-400 pt-1">
+              Bu taxminiy hisob-kitob. Aniq shartlar tashkilotning o&apos;ziga xos to&apos;lov jadvaliga qarab farq qilishi mumkin — yakuniy shartlar uchun tashkilot bilan bog&apos;laning.
+            </p>
           </div>
         )}
       </CardContent>

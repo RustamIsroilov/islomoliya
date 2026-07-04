@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 // B2B API — API key autentifikatsiya bilan
 export async function GET(request: Request) {
@@ -8,10 +8,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'API key talab qilinadi' }, { status: 401 })
   }
 
-  const supabase = await createClient()
-
-  // API key tekshiruvi
-  const { data: subscriber, error: subError } = await supabase
+  // b2b_subscribers RLS bilan faqat service_role uchun ochiq — shu sabab
+  // admin client kerak, anon client bilan qator hech qachon qaytmaydi.
+  const admin = createAdminClient()
+  const { data: subscriber, error: subError } = await admin
     .from('b2b_subscribers')
     .select('*')
     .eq('api_key', apiKey)
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Yaroqsiz API key' }, { status: 403 })
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await admin
     .from('products')
     .select('*, institution:institutions(name_uz, name_ru, type, logo_url, website)')
     .eq('is_active', true)

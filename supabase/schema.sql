@@ -112,6 +112,30 @@ create table if not exists b2b_subscribers (
 );
 
 -- ─────────────────────────────────────────────
+-- 4b. CONTACT MESSAGES (Aloqa forma)
+-- ─────────────────────────────────────────────
+create table if not exists contact_messages (
+  id          uuid primary key default uuid_generate_v4(),
+  name        text not null,
+  email       text not null,
+  message     text not null,
+  created_at  timestamptz not null default now()
+);
+
+-- ─────────────────────────────────────────────
+-- 4c. B2B LEADS (B2B so'rov forma)
+-- ─────────────────────────────────────────────
+create table if not exists b2b_leads (
+  id            uuid primary key default uuid_generate_v4(),
+  company_name  text not null,
+  email         text not null,
+  phone         text,
+  org_type      text not null check (org_type in ('bank','mfo','lizinq','audit','boshqa')),
+  plan          text,
+  created_at    timestamptz not null default now()
+);
+
+-- ─────────────────────────────────────────────
 -- 5. ROW LEVEL SECURITY
 -- ─────────────────────────────────────────────
 
@@ -126,6 +150,14 @@ create policy "products_public_read"  on products for select using (is_active = 
 -- leads: faqat insert (ariza berish), o'qish yo'q
 alter table leads enable row level security;
 create policy "leads_public_insert" on leads for insert with check (true);
+
+-- contact_messages: faqat insert (Aloqa forma), o'qish yo'q
+alter table contact_messages enable row level security;
+create policy "contact_messages_public_insert" on contact_messages for insert with check (true);
+
+-- b2b_leads: faqat insert (B2B so'rov forma), o'qish yo'q
+alter table b2b_leads enable row level security;
+create policy "b2b_leads_public_insert" on b2b_leads for insert with check (true);
 
 -- b2b_subscribers: faqat service_role
 alter table b2b_subscribers enable row level security;

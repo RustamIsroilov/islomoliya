@@ -6,14 +6,23 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 export default function B2BContactForm() {
-  const [state, setState] = useState<'idle' | 'loading' | 'done'>('idle')
+  const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
   const [form, setForm] = useState({ company: '', email: '', phone: '', org_type: '', plan: '' })
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setState('loading')
-    await new Promise(r => setTimeout(r, 800))
-    setState('done')
+    try {
+      const res = await fetch('/api/b2b-leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      if (!res.ok) throw new Error()
+      setState('done')
+    } catch {
+      setState('error')
+    }
   }
 
   if (state === 'done') {
@@ -63,6 +72,9 @@ export default function B2BContactForm() {
           </SelectContent>
         </Select>
       </div>
+      {state === 'error' && (
+        <p className="text-sm text-red-500">Xatolik yuz berdi. Iltimos qaytadan urinib ko&apos;ring.</p>
+      )}
       <Button type="submit" disabled={state === 'loading'} className="w-full bg-emerald-600 hover:bg-emerald-700">
         {state === 'loading' ? 'Yuborilmoqda...' : 'So\'rov yuborish'}
       </Button>
