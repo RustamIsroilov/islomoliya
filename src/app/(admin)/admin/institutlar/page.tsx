@@ -42,14 +42,18 @@ export default function AdminInstitutlarPage() {
   const [error, setError] = useState<string | null>(null)
 
   async function load() {
-    setLoading(true)
     const res = await fetch('/api/admin/institutions')
     const json = await res.json()
     setData(json.data ?? [])
     setLoading(false)
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    fetch('/api/admin/institutions').then(r => r.json()).then(json => {
+      setData(json.data ?? [])
+      setLoading(false)
+    })
+  }, [])
 
   function openAdd() { setEditing(null); setForm(EMPTY); setError(null); setShowForm(true) }
   function openEdit(row: Institution) { setEditing(row); setForm(row); setError(null); setShowForm(true) }

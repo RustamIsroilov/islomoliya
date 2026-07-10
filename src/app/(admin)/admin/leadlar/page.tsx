@@ -31,14 +31,18 @@ export default function AdminLeadlarPage() {
   const [filter, setFilter] = useState<LeadStatus | 'all'>('all')
 
   async function load() {
-    setLoading(true)
     const res = await fetch('/api/admin/leads-list')
     const json = await res.json()
     setData(json.data ?? [])
     setLoading(false)
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    fetch('/api/admin/leads-list').then(r => r.json()).then(json => {
+      setData(json.data ?? [])
+      setLoading(false)
+    })
+  }, [])
 
   function openLead(row: Lead) { setSelected(row); setNewStatus(row.status) }
 

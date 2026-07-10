@@ -1,5 +1,20 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Supabase'ga ulanish
+
+`.env` fayli yo'q bo'lsa sayt `src/lib/demo-data.ts` dagi namunaviy ma'lumotlar bilan ishlaydi. Real ma'lumotlar bilan ishga tushirish uchun:
+
+1. [supabase.com](https://supabase.com)'da yangi loyiha yarating.
+2. Supabase Dashboard > SQL Editor'da `supabase/schema.sql` faylining butun mazmunini ishga tushiring (jadvallar, RLS siyosatlari va namunaviy institut/mahsulotlarni yaratadi).
+3. Dashboard > Project Settings > API sahifasidan quyidagilarni oling: Project URL, `anon` kalit, `service_role` kaliti.
+4. `.env.example`'ni `.env.local`'ga nusxalab, qadriyatlarni to'ldiring:
+   ```bash
+   cp .env.example .env.local
+   ```
+   `ADMIN_SECRET_TOKEN` uchun kuchli, tasodifiy qiymat generatsiya qiling: `openssl rand -hex 32`.
+5. Deploy qilishda (masalan Vercel) xuddi shu 4 ta o'zgaruvchini hosting muhitida sozlang — `vercel.json`da ular allaqachon ro'yxatga olingan.
+6. `/admin-login` sahifasida `ADMIN_SECRET_TOKEN` qiymati bilan kirib, Institutlar/Mahsulotlar bo'limlaridan real ma'lumot kiritishni boshlang.
+
 ## Getting Started
 
 First, run the development server:

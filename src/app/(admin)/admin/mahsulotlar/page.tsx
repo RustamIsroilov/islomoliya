@@ -44,7 +44,6 @@ export default function AdminMahsulotlarPage() {
   const [error, setError] = useState<string | null>(null)
 
   async function load() {
-    setLoading(true)
     const [pRes, iRes] = await Promise.all([
       fetch('/api/admin/products'),
       fetch('/api/admin/institutions'),
@@ -55,7 +54,16 @@ export default function AdminMahsulotlarPage() {
     setLoading(false)
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/admin/products').then(r => r.json()),
+      fetch('/api/admin/institutions').then(r => r.json()),
+    ]).then(([pJson, iJson]) => {
+      setData(pJson.data ?? [])
+      setInstitutions(iJson.data ?? [])
+      setLoading(false)
+    })
+  }, [])
 
   function openAdd() {
     setEditing(null)
