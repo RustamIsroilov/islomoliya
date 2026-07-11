@@ -42,7 +42,6 @@ export type OrgType = 'bank' | 'mfo' | 'lizinq' | 'audit' | 'boshqa'
 export interface Institution {
   id: string
   name_uz: string
-  name_ru: string
   type: InstitutionType
   logo_url?: string
   website?: string
@@ -58,7 +57,6 @@ export interface Product {
   institution_id: string
   institution?: Institution
   name_uz: string
-  name_ru: string
   category: ProductCategory
   contract_type: ContractType
   min_amount: number
@@ -70,8 +68,27 @@ export interface Product {
   currency: Currency
   target_client: ClientTarget
   description_uz?: string
-  description_ru?: string
   is_active: boolean
+  updated_at: string
+}
+
+export interface Instrument {
+  slug: ContractType
+  group_slug: string
+  name_uz: string
+  short_uz: string
+  sort_order: number
+  updated_at: string
+}
+
+export interface Article {
+  id: string
+  slug: string
+  title_uz: string
+  tag?: string
+  content_uz: string
+  is_published: boolean
+  created_at: string
   updated_at: string
 }
 

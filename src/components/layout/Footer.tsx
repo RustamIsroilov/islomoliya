@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { useLocalize } from '@/lib/script-context'
 
 const links = {
   mahsulotlar: [
@@ -20,6 +23,8 @@ const links = {
 }
 
 export default function Footer() {
+  const t = useLocalize()
+
   return (
     <footer className="border-t border-slate-100 bg-slate-50">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12">
@@ -35,21 +40,18 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-sm text-slate-500 leading-relaxed">
-              O&apos;zbekistondagi islomiy moliya mahsulotlarini solishtiring va eng qulay shartlarni toping.
-            </p>
-            <p className="mt-3 text-xs text-slate-400">
-              Исломий молия маҳсулотларини солиштиринг ва энг қулай шартларни топинг.
+              {t("O'zbekistondagi islomiy moliya mahsulotlarini solishtiring va eng qulay shartlarni toping.")}
             </p>
           </div>
 
           {/* Mahsulotlar */}
           <div>
-            <h3 className="text-sm font-semibold text-slate-800 mb-3">Mahsulotlar</h3>
+            <h3 className="text-sm font-semibold text-slate-800 mb-3">{t('Mahsulotlar')}</h3>
             <ul className="space-y-2">
               {links.mahsulotlar.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="text-sm text-slate-500 hover:text-emerald-600 transition-colors">
-                    {l.label}
+                    {t(l.label)}
                   </Link>
                 </li>
               ))}
@@ -58,12 +60,12 @@ export default function Footer() {
 
           {/* Foydali */}
           <div>
-            <h3 className="text-sm font-semibold text-slate-800 mb-3">Foydali</h3>
+            <h3 className="text-sm font-semibold text-slate-800 mb-3">{t('Foydali')}</h3>
             <ul className="space-y-2">
               {links.foydali.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="text-sm text-slate-500 hover:text-emerald-600 transition-colors">
-                    {l.label}
+                    {t(l.label)}
                   </Link>
                 </li>
               ))}
@@ -72,12 +74,12 @@ export default function Footer() {
 
           {/* Kompaniya */}
           <div>
-            <h3 className="text-sm font-semibold text-slate-800 mb-3">Kompaniya</h3>
+            <h3 className="text-sm font-semibold text-slate-800 mb-3">{t('Kompaniya')}</h3>
             <ul className="space-y-2">
               {links.kompaniya.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="text-sm text-slate-500 hover:text-emerald-600 transition-colors">
-                    {l.label}
+                    {t(l.label)}
                   </Link>
                 </li>
               ))}
@@ -86,10 +88,10 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 border-t border-slate-200 pt-6 flex flex-col sm:flex-row justify-between gap-3 text-xs text-slate-400">
-          <p>© 2024 islomoliya.uz — Barcha huquqlar himoyalangan</p>
+          <p>© 2024 islomoliya.uz — {t('Barcha huquqlar himoyalangan')}</p>
           <div className="flex gap-4">
-            <Link href="/maxfiylik" className="hover:text-emerald-600">Maxfiylik siyosati</Link>
-            <Link href="/shartlar" className="hover:text-emerald-600">Foydalanish shartlari</Link>
+            <Link href="/maxfiylik" className="hover:text-emerald-600">{t('Maxfiylik siyosati')}</Link>
+            <Link href="/shartlar" className="hover:text-emerald-600">{t('Foydalanish shartlari')}</Link>
           </div>
         </div>
       </div>

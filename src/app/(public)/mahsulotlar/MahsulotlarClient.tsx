@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import ProductCard from '@/components/products/ProductCard'
 import { contractLabel } from '@/lib/instruments'
+import { useLocalize } from '@/lib/script-context'
 import type { Product, ContractType, ProductCategory } from '@/lib/types'
 
 const CATEGORY_FILTERS: { value: ProductCategory | 'all'; label: string }[] = [
@@ -27,6 +28,7 @@ interface Props {
 }
 
 export default function MahsulotlarClient({ initialProducts, initialContract }: Props) {
+  const t = useLocalize()
   // URL ?tur= dan kelgan tur mavjud mahsulotlarda bo'lsa, boshlang'ich filtr qilamiz
   const validInitial = initialProducts.some(p => p.contract_type === initialContract)
     ? (initialContract as ContractType)
@@ -77,7 +79,7 @@ export default function MahsulotlarClient({ initialProducts, initialContract }: 
                   : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400'
               }`}
             >
-              {f.label}
+              {t(f.label)}
             </button>
           ))}
         </div>
@@ -90,7 +92,7 @@ export default function MahsulotlarClient({ initialProducts, initialContract }: 
             </SelectTrigger>
             <SelectContent>
               {CATEGORY_FILTERS.map((f) => (
-                <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+                <SelectItem key={f.value} value={f.value}>{t(f.label)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -101,13 +103,13 @@ export default function MahsulotlarClient({ initialProducts, initialContract }: 
             </SelectTrigger>
             <SelectContent>
               {CLIENT_FILTERS.map((f) => (
-                <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+                <SelectItem key={f.value} value={f.value}>{t(f.label)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
 
           <Input
-            placeholder="Bank yoki mahsulot nomi..."
+            placeholder={t('Bank yoki mahsulot nomi...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-64"
@@ -117,14 +119,14 @@ export default function MahsulotlarClient({ initialProducts, initialContract }: 
 
       {/* Results count */}
       <p className="text-sm text-slate-400 mb-4">
-        {filtered.length} ta mahsulot topildi
+        {filtered.length} {t('ta mahsulot topildi')}
       </p>
 
       {/* Grid */}
       {filtered.length === 0 ? (
         <div className="text-center py-20 text-slate-400 border border-dashed border-slate-200 rounded-xl">
-          <p className="text-lg mb-1">Mahsulot topilmadi</p>
-          <p className="text-sm">Filtrlarni o&apos;zgartiring yoki qidiruvni tozalang</p>
+          <p className="text-lg mb-1">{t('Mahsulot topilmadi')}</p>
+          <p className="text-sm">{t("Filtrlarni o'zgartiring yoki qidiruvni tozalang")}</p>
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">

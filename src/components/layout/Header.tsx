@@ -3,17 +3,19 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { useLocalize, useScript } from '@/lib/script-context'
 
 const nav = [
-  { href: '/mahsulotlar', label_uz: 'Mahsulotlar', label_ru: 'Продукты' },
-  { href: '/instrumentlar', label_uz: 'Instrumentlar', label_ru: 'Инструменты' },
-  { href: '/solishtirish', label_uz: 'Solishtirish', label_ru: 'Сравнение' },
-  { href: '/kalkulator', label_uz: 'Kalkulator', label_ru: 'Калькулятор' },
-  { href: '/maqolalar', label_uz: 'Maqolalar', label_ru: 'Статьи' },
+  { href: '/mahsulotlar', label: 'Mahsulotlar' },
+  { href: '/instrumentlar', label: 'Instrumentlar' },
+  { href: '/solishtirish', label: 'Solishtirish' },
+  { href: '/kalkulator', label: 'Kalkulator' },
+  { href: '/maqolalar', label: 'Maqolalar' },
 ]
 
 export default function Header() {
-  const [lang, setLang] = useState<'uz' | 'ru'>('uz')
+  const { script, toggle } = useScript()
+  const t = useLocalize()
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -37,22 +39,22 @@ export default function Header() {
               href={item.href}
               className="text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors"
             >
-              {lang === 'uz' ? item.label_uz : item.label_ru}
+              {t(item.label)}
             </Link>
           ))}
         </nav>
 
         {/* Right controls */}
         <div className="flex items-center gap-3">
-          {/* Lang toggle */}
+          {/* Skript almashtirgich */}
           <button
-            onClick={() => setLang(lang === 'uz' ? 'ru' : 'uz')}
+            onClick={toggle}
             className="text-xs font-semibold text-slate-500 hover:text-emerald-600 border border-slate-200 rounded px-2 py-1 transition-colors"
           >
-            {lang === 'uz' ? 'RU' : 'UZ'}
+            {script === 'lotin' ? 'ЎЗ' : 'UZ'}
           </button>
           <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white hidden sm:flex">
-            {lang === 'uz' ? 'Ariza berish' : 'Подать заявку'}
+            {t('Ariza berish')}
           </Button>
           {/* Mobile burger */}
           <button
@@ -79,11 +81,11 @@ export default function Header() {
               className="text-sm font-medium text-slate-700 hover:text-emerald-600"
               onClick={() => setMenuOpen(false)}
             >
-              {lang === 'uz' ? item.label_uz : item.label_ru}
+              {t(item.label)}
             </Link>
           ))}
           <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white w-fit">
-            {lang === 'uz' ? 'Ariza berish' : 'Подать заявку'}
+            {t('Ariza berish')}
           </Button>
         </div>
       )}

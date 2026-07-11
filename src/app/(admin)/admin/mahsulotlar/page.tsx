@@ -26,7 +26,7 @@ const columns: Column<ProductWithInst>[] = [
 ]
 
 const EMPTY_FORM = {
-  institution_id: '', name_uz: '', name_ru: '', category: 'uy' as ProductCategory,
+  institution_id: '', name_uz: '', category: 'uy' as ProductCategory,
   contract_type: 'murabaha' as ContractType, min_amount: '', max_amount: '',
   profit_rate_min: '', profit_rate_max: '', term_min_months: '', term_max_months: '',
   currency: 'UZS' as Currency, target_client: 'jismoniy' as ClientTarget,
@@ -75,7 +75,7 @@ export default function AdminMahsulotlarPage() {
   function openEdit(row: ProductWithInst) {
     setEditing(row)
     setForm({
-      institution_id: row.institution_id, name_uz: row.name_uz, name_ru: row.name_ru,
+      institution_id: row.institution_id, name_uz: row.name_uz,
       category: row.category, contract_type: row.contract_type,
       min_amount: String(row.min_amount), max_amount: String(row.max_amount),
       profit_rate_min: String(row.profit_rate_min), profit_rate_max: String(row.profit_rate_max),
@@ -150,12 +150,9 @@ export default function AdminMahsulotlarPage() {
                 </Select>
               </div>
               <div>
-                <label className="text-xs font-medium text-slate-600 mb-1 block">Nomi (UZ) *</label>
+                <label className="text-xs font-medium text-slate-600 mb-1 block">Nomi (lotin) *</label>
                 <Input value={form.name_uz} onChange={e => f('name_uz', e.target.value)} />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-slate-600 mb-1 block">Nomi (RU)</label>
-                <Input value={form.name_ru} onChange={e => f('name_ru', e.target.value)} />
+                <p className="text-xs text-slate-400 mt-1">Kirill versiyasi saytda avtomatik hosil bo&apos;ladi.</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -233,7 +230,7 @@ export default function AdminMahsulotlarPage() {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-medium text-slate-600 mb-1 block">Tavsif (UZ)</label>
+                <label className="text-xs font-medium text-slate-600 mb-1 block">Tavsif (lotin)</label>
                 <textarea
                   value={form.description_uz}
                   onChange={e => f('description_uz', e.target.value)}

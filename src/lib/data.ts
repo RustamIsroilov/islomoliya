@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
-import { DEMO_INSTITUTIONS, DEMO_PRODUCTS } from '@/lib/demo-data'
-import type { Institution, Product } from '@/lib/types'
+import { DEMO_INSTITUTIONS, DEMO_PRODUCTS, DEMO_ARTICLES } from '@/lib/demo-data'
+import { INSTRUMENT_GROUPS, type InstrumentGroup } from '@/lib/instruments'
+import type { Institution, Product, Instrument, Article } from '@/lib/types'
 
 /**
  * Ma'lumot-kirish qatlami.
@@ -75,4 +76,63 @@ export async function getInstitutions(): Promise<Institution[]> {
 export async function getInstitutionCount(): Promise<number> {
   const institutions = await getInstitutions()
   return institutions.length
+}
+
+/**
+ * Instrumentlar guruhlari — statik struktura (instruments.ts) + admin panelda
+ * tahrirlangan nom/tavsif (DB) birlashtiriladi. DB'da yozuv bo'lmasa, statik
+ * matn ishlatiladi.
+ */
+export async function getInstrumentGroups(): Promise<InstrumentGroup[]> {
+  let overrides: Record<string, Instrument> = {}
+  try {
+    const supabase = await createClient()
+    const { data } = await supabase.from('instruments').select('*')
+    if (data && data.length > 0) {
+      overrides = Object.fromEntries((data as Instrument[]).map(i => [i.slug, i]))
+    }
+  } catch {
+    // Supabase ulanmagan
+  }
+  if (Object.keys(overrides).length === 0) return INSTRUMENT_GROUPS
+  return INSTRUMENT_GROUPS.map(group => ({
+    ...group,
+    instruments: group.instruments.map(inst => {
+      const override = overrides[inst.slug]
+      return override ? { ...inst, name_uz: override.name_uz, short_uz: override.short_uz } : inst
+    }),
+  }))
+}
+
+/** Faqat e'lon qilingan maqolalar (eng yangi birinchi). */
+export async function getArticles(): Promise<Article[]> {
+  try {
+    const supabase = await createClient()
+    const { data } = await supabase
+      .from('articles')
+      .select('*')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false })
+    if (data && data.length > 0) return data as Article[]
+  } catch {
+    // Supabase ulanmagan
+  }
+  return DEMO_ARTICLES
+}
+
+/** Bitta maqola slug bo'yicha. */
+export async function getArticleBySlug(slug: string): Promise<Article | null> {
+  try {
+    const supabase = await createClient()
+    const { data } = await supabase
+      .from('articles')
+      .select('*')
+      .eq('slug', slug)
+      .eq('is_published', true)
+      .single()
+    if (data) return data as Article
+  } catch {
+    // Supabase ulanmagan
+  }
+  return DEMO_ARTICLES.find(a => a.slug === slug) ?? null
 }

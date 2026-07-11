@@ -24,7 +24,7 @@ export async function GET(request: Request) {
 
   const { data, error } = await admin
     .from('products')
-    .select('*, institution:institutions(name_uz, name_ru, type, logo_url, website)')
+    .select('*, institution:institutions(name_uz, type, logo_url, website)')
     .eq('is_active', true)
     .order('updated_at', { ascending: false })
 

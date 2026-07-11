@@ -1,13 +1,10 @@
 import type { MetadataRoute } from 'next'
-import { getProducts } from '@/lib/data'
+import { getProducts, getArticles } from '@/lib/data'
 
 const BASE = 'https://islomoliya.uz'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await getProducts()
-
-  // articles jadvali hali yo'q — keyinchalik qo'shiladi
-  const articles: { slug: string; updated_at: string }[] = []
+  const [products, articles] = await Promise.all([getProducts(), getArticles()])
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: BASE, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
