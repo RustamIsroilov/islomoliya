@@ -1,0 +1,49 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync files to server
+        uses: burnett01/rsync-deployments@7.0.1
+        with:
+          switches: -avz --delete --exclude=".git" --exclude="node_modules" --exclude=".next"
+          path: ./
+          remote_path: /var/www/islomoliya
+          remote_host: ${{ secrets.SSH_HOST }}
+          remote_user: deploy
+          remote_key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Install deps, build, restart
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: deploy
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_KEY,ADMIN_TOKEN
+          script_stop: true
+          script: |
+            set -e
+            cd /var/www/islomoliya
+            cat > .env.local <<EOF
+            NEXT_PUBLIC_SUPABASE_URL=$SUPABASE_URL
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
+            SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_KEY
+            ADMIN_SECRET_TOKEN=$ADMIN_TOKEN
+            EOF
+            npm ci
+            npm run build
+            pm2 describe islomoliya > /dev/null 2>&1 && pm2 restart islomoliya || pm2 start npm --name islomoliya -- start
+            pm2 save
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_SECRET_TOKEN }}
