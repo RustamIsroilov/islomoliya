@@ -1,49 +1,80 @@
 name: Deploy
 
+# Build GitHub'ning o'z serverida (RAM muammosiz) bajariladi — VPS'ga faqat
+# tayyor "standalone" natija yuboriladi, u yerda npm install/build umuman
+# ishlamaydi. Shu bilan kichik (1GB RAM) VPS'da build paytida sodir bo'lgan
+# "out of memory" muammosi butunlay bartaraf etiladi.
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 jobs:
-  deploy:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Sync files to server
-        uses: burnett01/rsync-deployments@7.0.1
+      - uses: actions/setup-node@v4
         with:
-          switches: -avz --delete --exclude=".git" --exclude="node_modules" --exclude=".next"
-          path: ./
-          remote_path: /var/www/islomoliya
-          remote_host: ${{ secrets.SSH_HOST }}
-          remote_user: deploy
-          remote_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          node-version: 20
 
-      - name: Install deps, build, restart
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+
+      - name: Prepare standalone bundle
+        run: |
+          cp -r public .next/standalone/public
+          mkdir -p .next/standalone/.next
+          cp -r .next/static .next/standalone/.next/static
+          tar -czf standalone.tar.gz -C .next/standalone .
+
+      - name: Upload build to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: root
+          password: ${{ secrets.SSH_PASSWORD }}
+          source: "standalone.tar.gz"
+          target: /root/
+
+      - name: Deploy on server
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
-          username: deploy
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_KEY,ADMIN_TOKEN
+          username: root
+          password: ${{ secrets.SSH_PASSWORD }}
+          envs: SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_KEY,ADMIN_TOKEN,TG_TOKEN,TG_CHAT
           script_stop: true
           script: |
             set -e
+            rm -rf /var/www/islomoliya
+            mkdir -p /var/www/islomoliya
+            tar -xzf /root/standalone.tar.gz -C /var/www/islomoliya
+            rm -f /root/standalone.tar.gz
             cd /var/www/islomoliya
             cat > .env.local <<EOF
             NEXT_PUBLIC_SUPABASE_URL=$SUPABASE_URL
             NEXT_PUBLIC_SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
             SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_KEY
             ADMIN_SECRET_TOKEN=$ADMIN_TOKEN
+            TELEGRAM_BOT_TOKEN=$TG_TOKEN
+            TELEGRAM_CHAT_ID=$TG_CHAT
             EOF
-            npm ci
-            npm run build
-            pm2 describe islomoliya > /dev/null 2>&1 && pm2 restart islomoliya || pm2 start npm --name islomoliya -- start
+            pm2 describe islomoliya > /dev/null 2>&1 && pm2 delete islomoliya || true
+            PORT=3000 HOSTNAME=0.0.0.0 pm2 start server.js --name islomoliya --update-env
             pm2 save
         env:
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ADMIN_TOKEN: ${{ secrets.ADMIN_SECRET_TOKEN }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
