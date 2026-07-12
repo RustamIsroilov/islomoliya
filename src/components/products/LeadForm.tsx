@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useLocalize } from '@/lib/script-context'
 
 interface Props {
   productId: string
@@ -15,6 +16,7 @@ interface Props {
 type FormState = 'idle' | 'loading' | 'success' | 'error'
 
 export default function LeadForm({ productId, institutionId, productName, onClose }: Props) {
+  const t = useLocalize()
   const [clientType, setClientType] = useState<'jismoniy' | 'yuridik'>('jismoniy')
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
@@ -54,11 +56,11 @@ export default function LeadForm({ productId, institutionId, productName, onClos
     return (
       <div className="text-center py-8">
         <div className="text-4xl mb-3">✅</div>
-        <h3 className="font-semibold text-slate-800 mb-1">Arizangiz qabul qilindi!</h3>
+        <h3 className="font-semibold text-slate-800 mb-1">{t('Arizangiz qabul qilindi!')}</h3>
         <p className="text-sm text-slate-500 mb-4">
-          Tez orada mutaxassisimiz siz bilan bog&apos;lanadi.
+          {t("Tez orada mutaxassisimiz siz bilan bog'lanadi.")}
         </p>
-        <Button onClick={onClose} size="sm" variant="outline">Yopish</Button>
+        <Button onClick={onClose} size="sm" variant="outline">{t('Yopish')}</Button>
       </div>
     )
   }
@@ -66,19 +68,19 @@ export default function LeadForm({ productId, institutionId, productName, onClos
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <p className="text-xs text-slate-400 mb-3">Mahsulot: <span className="font-medium text-slate-600">{productName}</span></p>
+        <p className="text-xs text-slate-400 mb-3">{t('Mahsulot:')} <span className="font-medium text-slate-600">{t(productName)}</span></p>
       </div>
 
       {/* Client type */}
       <div>
-        <label className="text-sm font-medium text-slate-700 mb-1.5 block">Mijoz turi</label>
+        <label className="text-sm font-medium text-slate-700 mb-1.5 block">{t('Mijoz turi')}</label>
         <Select value={clientType} onValueChange={(v) => setClientType(v as 'jismoniy' | 'yuridik')}>
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="jismoniy">Jismoniy shaxs</SelectItem>
-            <SelectItem value="yuridik">Yuridik shaxs</SelectItem>
+            <SelectItem value="jismoniy">{t('Jismoniy shaxs')}</SelectItem>
+            <SelectItem value="yuridik">{t('Yuridik shaxs')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -86,7 +88,7 @@ export default function LeadForm({ productId, institutionId, productName, onClos
       {/* Full name */}
       <div>
         <label className="text-sm font-medium text-slate-700 mb-1.5 block">
-          {clientType === 'yuridik' ? 'Mas\'ul shaxs F.I.O.' : 'To\'liq ismingiz'} <span className="text-red-400">*</span>
+          {clientType === 'yuridik' ? t("Mas'ul shaxs F.I.O.") : t("To'liq ismingiz")} <span className="text-red-400">*</span>
         </label>
         <Input
           required
@@ -98,7 +100,7 @@ export default function LeadForm({ productId, institutionId, productName, onClos
 
       {/* Phone */}
       <div>
-        <label className="text-sm font-medium text-slate-700 mb-1.5 block">Telefon <span className="text-red-400">*</span></label>
+        <label className="text-sm font-medium text-slate-700 mb-1.5 block">{t('Telefon')} <span className="text-red-400">*</span></label>
         <Input
           required
           type="tel"
@@ -122,28 +124,28 @@ export default function LeadForm({ productId, institutionId, productName, onClos
       {/* Company (yuridik only) */}
       {clientType === 'yuridik' && (
         <div>
-          <label className="text-sm font-medium text-slate-700 mb-1.5 block">Kompaniya nomi</label>
+          <label className="text-sm font-medium text-slate-700 mb-1.5 block">{t('Kompaniya nomi')}</label>
           <Input
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
-            placeholder="MChJ / AJ / IE nomi"
+            placeholder={t('MChJ / AJ / IE nomi')}
           />
         </div>
       )}
 
       {/* Amount */}
       <div>
-        <label className="text-sm font-medium text-slate-700 mb-1.5 block">So&apos;raladigan summa (so&apos;m)</label>
+        <label className="text-sm font-medium text-slate-700 mb-1.5 block">{t("So'raladigan summa (so'm)")}</label>
         <Input
           type="number"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          placeholder="Masalan: 200000000"
+          placeholder={t('Masalan: 200000000')}
         />
       </div>
 
       {state === 'error' && (
-        <p className="text-sm text-red-500">Xatolik yuz berdi. Iltimos qaytadan urinib ko&apos;ring.</p>
+        <p className="text-sm text-red-500">{t("Xatolik yuz berdi. Iltimos qaytadan urinib ko'ring.")}</p>
       )}
 
       <div className="flex gap-2 pt-1">
@@ -152,9 +154,9 @@ export default function LeadForm({ productId, institutionId, productName, onClos
           className="flex-1 bg-emerald-600 hover:bg-emerald-700"
           disabled={state === 'loading'}
         >
-          {state === 'loading' ? 'Yuborilmoqda...' : 'Ariza yuborish'}
+          {state === 'loading' ? t('Yuborilmoqda...') : t('Ariza yuborish')}
         </Button>
-        <Button type="button" variant="outline" onClick={onClose}>Bekor</Button>
+        <Button type="button" variant="outline" onClick={onClose}>{t('Bekor')}</Button>
       </div>
     </form>
   )
