@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { notifyTelegram } from '@/lib/notify'
 
 export async function POST(request: Request) {
   const { company, email, phone, org_type, plan } = await request.json()
@@ -18,5 +19,8 @@ export async function POST(request: Request) {
   })
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  void notifyTelegram(`🏢 <b>Yangi B2B so'rov</b>\n${company}\n✉️ ${email}${phone ? `\n📞 ${phone}` : ''}\n${org_type}${plan ? ` · ${plan}` : ''}`)
+
   return NextResponse.json({ ok: true }, { status: 201 })
 }

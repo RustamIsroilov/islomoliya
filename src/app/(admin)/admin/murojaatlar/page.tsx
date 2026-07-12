@@ -29,7 +29,6 @@ export default function AdminMurojaatlarPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    setLoading(true)
     Promise.all([
       fetch('/api/admin/contact-messages').then(r => r.json()),
       fetch('/api/admin/b2b-leads').then(r => r.json()),

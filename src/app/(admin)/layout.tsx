@@ -21,6 +21,8 @@ const navItems = [
   { href: '/admin', label: 'Dashboard', icon: '📊', exact: true },
   { href: '/admin/institutlar', label: 'Institutlar', icon: '🏦' },
   { href: '/admin/mahsulotlar', label: 'Mahsulotlar', icon: '📋' },
+  { href: '/admin/instrumentlar', label: 'Instrumentlar', icon: '📖' },
+  { href: '/admin/maqolalar', label: 'Maqolalar', icon: '📰' },
   { href: '/admin/leadlar', label: 'Leadlar', icon: '📩' },
   { href: '/admin/murojaatlar', label: 'Murojaatlar', icon: '✉️' },
 ]

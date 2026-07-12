@@ -1,4 +1,4 @@
-import type { Institution, Product } from '@/lib/types'
+import type { Institution, Product, Article } from '@/lib/types'
 
 /**
  * Demo ma'lumotlar — Supabase ulanmagan yoki bo'sh bo'lганда ishlatiladi.
@@ -12,7 +12,6 @@ export const DEMO_INSTITUTIONS: Institution[] = [
   {
     id: 'a1000000-0000-0000-0000-000000000001',
     name_uz: "Ipak Yo'li Bank",
-    name_ru: 'Ипак Йули Банк',
     type: 'bank',
     website: 'https://ipakyulibank.uz',
     is_active: true,
@@ -22,7 +21,6 @@ export const DEMO_INSTITUTIONS: Institution[] = [
   {
     id: 'a1000000-0000-0000-0000-000000000002',
     name_uz: 'Agrobank',
-    name_ru: 'Агробанк',
     type: 'bank',
     website: 'https://agrobank.uz',
     is_active: true,
@@ -32,7 +30,6 @@ export const DEMO_INSTITUTIONS: Institution[] = [
   {
     id: 'a1000000-0000-0000-0000-000000000003',
     name_uz: 'Hamkorbank',
-    name_ru: 'Хамкорбанк',
     type: 'bank',
     website: 'https://hamkorbank.uz',
     is_active: true,
@@ -42,7 +39,6 @@ export const DEMO_INSTITUTIONS: Institution[] = [
   {
     id: 'a1000000-0000-0000-0000-000000000004',
     name_uz: 'Anor MFO',
-    name_ru: 'Анор МФО',
     type: 'mfo',
     is_active: true,
     is_featured: false,
@@ -58,7 +54,6 @@ export const DEMO_PRODUCTS: Product[] = [
     institution_id: 'a1000000-0000-0000-0000-000000000001',
     institution: inst('a1000000-0000-0000-0000-000000000001'),
     name_uz: 'Murabaha — Uy xaridi',
-    name_ru: 'Мурабаха — Покупка жилья',
     category: 'uy',
     contract_type: 'murabaha',
     min_amount: 50_000_000,
@@ -79,7 +74,6 @@ export const DEMO_PRODUCTS: Product[] = [
     institution_id: 'a1000000-0000-0000-0000-000000000001',
     institution: inst('a1000000-0000-0000-0000-000000000001'),
     name_uz: 'Ijarah — Avtomobil',
-    name_ru: 'Иджара — Автомобиль',
     category: 'mashina',
     contract_type: 'ijarah',
     min_amount: 30_000_000,
@@ -99,7 +93,6 @@ export const DEMO_PRODUCTS: Product[] = [
     institution_id: 'a1000000-0000-0000-0000-000000000002',
     institution: inst('a1000000-0000-0000-0000-000000000002'),
     name_uz: 'Murabaha — Biznes',
-    name_ru: 'Мурабаха — Бизнес',
     category: 'biznes',
     contract_type: 'murabaha',
     min_amount: 100_000_000,
@@ -119,7 +112,6 @@ export const DEMO_PRODUCTS: Product[] = [
     institution_id: 'a1000000-0000-0000-0000-000000000002',
     institution: inst('a1000000-0000-0000-0000-000000000002'),
     name_uz: "Ijarah — Ko'chmas mulk",
-    name_ru: 'Иджара — Недвижимость',
     category: 'biznes',
     contract_type: 'ijarah',
     min_amount: 200_000_000,
@@ -139,7 +131,6 @@ export const DEMO_PRODUCTS: Product[] = [
     institution_id: 'a1000000-0000-0000-0000-000000000003',
     institution: inst('a1000000-0000-0000-0000-000000000003'),
     name_uz: 'Mudarabah — Depozit',
-    name_ru: 'Мударабах — Депозит',
     category: 'depozit',
     contract_type: 'mudarabah',
     min_amount: 5_000_000,
@@ -159,7 +150,6 @@ export const DEMO_PRODUCTS: Product[] = [
     institution_id: 'a1000000-0000-0000-0000-000000000004',
     institution: inst('a1000000-0000-0000-0000-000000000004'),
     name_uz: 'Murabaha — Mikro biznes',
-    name_ru: 'Мурабаха — Микробизнес',
     category: 'biznes',
     contract_type: 'murabaha',
     min_amount: 5_000_000,
@@ -172,6 +162,42 @@ export const DEMO_PRODUCTS: Product[] = [
     target_client: 'jismoniy',
     description_uz: 'Mikro tadbirkorlar uchun kichik murabaha moliyalashtirish.',
     is_active: true,
+    updated_at: NOW,
+  },
+]
+
+export const DEMO_ARTICLES: Article[] = [
+  {
+    id: 'c3000000-0000-0000-0000-000000000001',
+    slug: 'islom-moliya-nima',
+    title_uz: 'Islom moliyasi nima va u oddiy bankdan qanday farq qiladi?',
+    tag: 'Asoslar',
+    content_uz:
+      "Islom moliyasi — shariat (islom huquqi) qoidalariga asoslangan moliyaviy tizim. Asosiy farq: an'anaviy bankda pul o'ziga pul topadi (riba/foiz), islom moliyasida esa haqiqiy tovar yoki xizmat ayirboshlovi bo'ladi.",
+    is_published: true,
+    created_at: NOW,
+    updated_at: NOW,
+  },
+  {
+    id: 'c3000000-0000-0000-0000-000000000002',
+    slug: 'murabaha-qanday-ishlaydi',
+    title_uz: 'Murabaha shartnomasi: uy xaridi uchun qanday ishlaydi?',
+    tag: 'Murabaha',
+    content_uz:
+      "Murabaha shartnomasida bank kerakli mulkni sotib oladi, so'ng uni belgilangan foyda marjasi bilan mijozga bo'lib-bo'lib to'lash sharti bilan sotadi.",
+    is_published: true,
+    created_at: NOW,
+    updated_at: NOW,
+  },
+  {
+    id: 'c3000000-0000-0000-0000-000000000003',
+    slug: 'ijarah-vs-ipoteka',
+    title_uz: "Ijarah va an'anaviy ipoteka: qaysi biri foydali?",
+    tag: 'Ijarah',
+    content_uz:
+      "Ijarah — aktivdan foydalanish huquqini ijaraga berish. An'anaviy ipotekadan farqli o'laroq, mulk egaligi ijara muddati davomida bankda qoladi.",
+    is_published: true,
+    created_at: NOW,
     updated_at: NOW,
   },
 ]

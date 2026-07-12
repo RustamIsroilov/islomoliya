@@ -17,11 +17,10 @@ const TYPE_OPTIONS: { value: InstitutionType; label: string }[] = [
   { value: 'boshqa', label: 'Boshqa' },
 ]
 
-const EMPTY: Partial<Institution> = { name_uz: '', name_ru: '', type: 'bank', is_active: true, is_featured: false }
+const EMPTY: Partial<Institution> = { name_uz: '', type: 'bank', is_active: true, is_featured: false }
 
 const columns: Column<Institution>[] = [
-  { key: 'name_uz', label: 'Nomi (UZ)' },
-  { key: 'name_ru', label: 'Nomi (RU)' },
+  { key: 'name_uz', label: 'Nomi' },
   { key: 'type', label: 'Turi', render: (r) => <Badge variant="outline">{r.type}</Badge> },
   { key: 'license_number', label: 'Litsenziya' },
   { key: 'is_featured', label: '⭐', render: (r) => r.is_featured ? '⭐' : '—' },
@@ -42,14 +41,18 @@ export default function AdminInstitutlarPage() {
   const [error, setError] = useState<string | null>(null)
 
   async function load() {
-    setLoading(true)
     const res = await fetch('/api/admin/institutions')
     const json = await res.json()
     setData(json.data ?? [])
     setLoading(false)
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    fetch('/api/admin/institutions').then(r => r.json()).then(json => {
+      setData(json.data ?? [])
+      setLoading(false)
+    })
+  }, [])
 
   function openAdd() { setEditing(null); setForm(EMPTY); setError(null); setShowForm(true) }
   function openEdit(row: Institution) { setEditing(row); setForm(row); setError(null); setShowForm(true) }
@@ -106,12 +109,9 @@ export default function AdminInstitutlarPage() {
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
               <div>
-                <label className="text-xs font-medium text-slate-600 mb-1 block">Nomi (UZ) *</label>
+                <label className="text-xs font-medium text-slate-600 mb-1 block">Nomi (lotin) *</label>
                 <Input value={form.name_uz ?? ''} onChange={e => setForm(f => ({ ...f, name_uz: e.target.value }))} />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-slate-600 mb-1 block">Nomi (RU)</label>
-                <Input value={form.name_ru ?? ''} onChange={e => setForm(f => ({ ...f, name_ru: e.target.value }))} />
+                <p className="text-xs text-slate-400 mt-1">Kirill versiyasi saytda avtomatik hosil bo&apos;ladi.</p>
               </div>
               <div>
                 <label className="text-xs font-medium text-slate-600 mb-1 block">Turi *</label>
