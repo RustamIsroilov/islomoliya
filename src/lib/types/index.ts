@@ -136,6 +136,8 @@ export interface B2BSubscriber {
   price_usd: number
   api_key: string
   api_requests_limit: number
+  requests_used: number
+  usage_reset_at: string
   is_active: boolean
   start_date: string
   end_date?: string

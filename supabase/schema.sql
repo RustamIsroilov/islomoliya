@@ -102,6 +102,8 @@ create table if not exists b2b_subscribers (
   price_usd             numeric(10,2) not null,
   api_key               text not null unique default encode(gen_random_bytes(32), 'hex'),
   api_requests_limit    int not null default 1000,
+  requests_used         int not null default 0,
+  usage_reset_at        date not null default current_date,
   is_active             boolean not null default true,
   start_date            date not null default current_date,
   end_date              date,

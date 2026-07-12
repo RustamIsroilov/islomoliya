@@ -22,6 +22,26 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Yaroqsiz API key' }, { status: 403 })
   }
 
+  // Oylik so'rov limiti — yangi oy boshlansa hisoblagich qayta boshlanadi
+  const today = new Date().toISOString().slice(0, 10)
+  const isNewMonth = today.slice(0, 7) !== String(subscriber.usage_reset_at).slice(0, 7)
+  const requestsUsed = isNewMonth ? 0 : subscriber.requests_used
+
+  if (requestsUsed >= subscriber.api_requests_limit) {
+    return NextResponse.json(
+      { error: 'Oylik so\'rov limiti tugadi', meta: { plan: subscriber.plan, limit: subscriber.api_requests_limit } },
+      { status: 429 }
+    )
+  }
+
+  await admin
+    .from('b2b_subscribers')
+    .update({
+      requests_used: requestsUsed + 1,
+      usage_reset_at: isNewMonth ? today : subscriber.usage_reset_at,
+    })
+    .eq('id', subscriber.id)
+
   const { data, error } = await admin
     .from('products')
     .select('*, institution:institutions(name_uz, type, logo_url, website)')
@@ -31,7 +51,12 @@ export async function GET(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   return NextResponse.json({
-    meta: { plan: subscriber.plan, count: data?.length ?? 0 },
+    meta: {
+      plan: subscriber.plan,
+      count: data?.length ?? 0,
+      requests_used: requestsUsed + 1,
+      requests_limit: subscriber.api_requests_limit,
+    },
     data,
   })
 }
