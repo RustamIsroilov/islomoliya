@@ -25,6 +25,7 @@ const navItems = [
   { href: '/admin/maqolalar', label: 'Maqolalar', icon: '📰' },
   { href: '/admin/leadlar', label: 'Leadlar', icon: '📩' },
   { href: '/admin/murojaatlar', label: 'Murojaatlar', icon: '✉️' },
+  { href: '/admin/agent', label: 'AI Agent', icon: '🤖' },
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

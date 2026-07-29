@@ -126,6 +126,74 @@ export interface B2BLead {
   created_at: string
 }
 
+// ── AI Agent ──────────────────────────────────
+
+export type AgentSourceType = 'sayt' | 'telegram'
+export type AgentItemKind = 'yangi_mahsulot' | 'mahsulot_yangilash' | 'yangi_institut' | 'malumot'
+export type AgentItemStatus = 'pending' | 'approved' | 'rejected'
+
+export interface AgentSource {
+  id: string
+  name: string
+  type: AgentSourceType
+  url: string
+  is_active: boolean
+  last_checked_at?: string
+  last_status?: string
+  created_at: string
+}
+
+/** Mahsulotning agent taklif qila oladigan maydonlari */
+export interface AgentProductFields {
+  name_uz?: string
+  category?: ProductCategory
+  contract_type?: ContractType
+  min_amount?: number
+  max_amount?: number
+  profit_rate_min?: number
+  profit_rate_max?: number
+  term_min_months?: number
+  term_max_months?: number
+  currency?: Currency
+  target_client?: ClientTarget
+  description_uz?: string
+}
+
+export interface AgentItemPayload {
+  // yangi_mahsulot
+  institution_name?: string
+  institution_type?: InstitutionType
+  product?: AgentProductFields
+  // mahsulot_yangilash
+  product_id?: string
+  product_name?: string
+  changes?: AgentProductFields
+  current?: AgentProductFields
+  // yangi_institut
+  institution?: {
+    name_uz: string
+    type: InstitutionType
+    website?: string
+    phone?: string
+  }
+}
+
+export interface AgentItem {
+  id: string
+  source_id?: string
+  source?: { name: string }
+  source_url?: string
+  kind: AgentItemKind
+  title_uz: string
+  summary_uz: string
+  payload: AgentItemPayload
+  dedupe_hash: string
+  status: AgentItemStatus
+  reviewed_at?: string
+  apply_error?: string
+  created_at: string
+}
+
 export interface B2BSubscriber {
   id: string
   company_name: string

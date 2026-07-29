@@ -1,0 +1,41 @@
+name: AI Agent
+
+# Har kuni islom moliyasi manbalarini (saytlar, Telegram kanallar) tekshirib,
+# yangi ma'lumotlarni admin tasdig'iga tayyorlab beradi.
+# Natijalar: islomoliya.uz/admin/agent
+#
+# Kerakli secretlar (Settings → Secrets → Actions):
+#   NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY  (deploy'da allaqachon bor)
+#   ANTHROPIC_API_KEY                                     (yangi — console.anthropic.com)
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID                  (ixtiyoriy — xabarnoma uchun)
+
+on:
+  schedule:
+    # Har kuni 02:00 UTC = 07:00 Toshkent vaqti
+    - cron: '0 2 * * *'
+  workflow_dispatch: # qo'lda ishga tushirish: Actions → AI Agent → Run workflow
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run agent
+        run: npm run agent
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          AGENT_MODEL: ${{ vars.AGENT_MODEL }}
